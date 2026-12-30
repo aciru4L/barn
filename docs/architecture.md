@@ -89,7 +89,7 @@ project/
 | Key | Required | Default | Meaning |
 |---|---|---|---|
 | `owner` | yes | | lowercase letters, digits, `-` and `_` |
-| `name` | yes | | the import name: a lowercase letter, then lowercase letters, digits and `_` |
+| `name` | yes | | the import name: a lowercase letter, then lowercase letters, digits and `_`, not a Goose keyword |
 | `version` | yes | | `x.y.z` |
 | `repo` | no | `<owner>/<name>` | where the egg lives, when the repository is named differently |
 | `source` | no | `.` | the folder holding `<name>.goose` |

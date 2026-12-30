@@ -34,6 +34,9 @@ barn: barn.json already exists in numbers
 $ barn hatch Bad-Name
 barn: bad egg name 'Bad-Name': use a lowercase letter, then lowercase letters, digits and _; say 'bad_name'
 [exit 1]
+$ barn hatch defer
+barn: bad egg name 'defer': 'defer' is a keyword in Goose
+[exit 1]
 $ cd numbers
 $ barn lay --release
 released acme/numbers:0.1.0  sha256:cede036da2928182b200e575e2faddf0508910345a699618527a0a10838d49b2
@@ -561,6 +564,9 @@ barn: ./barn.json: line 5: expected a key (barn.json is strict JSON: no comments
 [exit 1]
 $ barn inspect --flat
 barn: ./barn.json: line 5: expected a key (barn.json is strict JSON: no comments, no trailing commas)
+[exit 1]
+$ barn inspect --flat
+barn: ./barn.json: line 1: bad name: 'defer' is a keyword in Goose
 [exit 1]
 $ barn inspect --flat
 barn: ./barn.json: missing "owner"

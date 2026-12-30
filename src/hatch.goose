@@ -22,7 +22,7 @@ fn add_ignore_lines(path: const u8[:]) -> bool {
 }
 
 fn check_names(name: const u8[:], owner: const u8[:]) -> u8[>..] {
-    guard valid_name(name) else { return str("bad egg name '", name, "': use ", NAME_RULE, name_hint(name)); }
+    guard valid_name(name) else { return str("bad egg name '", name, "': ", name_problem(name)); }
     guard owner.len > 0 else { return str("no owner: --owner NAME or BARN_OWNER"); }
     guard valid_owner(owner) else { return str("bad owner '", owner, "': use ", OWNER_RULE); }
     return str("");

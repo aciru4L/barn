@@ -4,6 +4,8 @@ set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 root_native="$root"
 command -v cygpath > /dev/null && root_native="$(cygpath -m "$root")"
+root_windows="$root"
+command -v cygpath > /dev/null && root_windows="$(cygpath -w "$root")"
 expected="$root/test/expected.txt"
 
 case "$(uname -s)" in
@@ -20,6 +22,8 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 work_native="$work"
 command -v cygpath > /dev/null && work_native="$(cygpath -m "$work")"
+work_windows="$work"
+command -v cygpath > /dev/null && work_windows="$(cygpath -w "$work")"
 fixtures="$root/test/home"
 version="$(sed -n 's/^let VERSION = "\(.*\)";$/\1/p' "$root/barn.goose")"
 
@@ -88,6 +92,7 @@ scenario() {
     show numbers/barn.json numbers/numbers.goose numbers/test/main_test.goose numbers/.gitignore
     run barn hatch numbers
     run barn hatch Bad-Name
+    run barn hatch defer
     enter numbers
     commit_all
     run barn lay --release
@@ -299,6 +304,8 @@ scenario() {
     write_pkg $'"dependencies": {"example/json": "0.5.0",}'
     BARN_HOME="$fixtures" run barn inspect --flat
     write_pkg $'// a comment\n  "dependencies": {}'
+    BARN_HOME="$fixtures" run barn inspect --flat
+    printf '{"owner": "acme", "name": "defer", "version": "0.1.0"}\n' > barn.json
     BARN_HOME="$fixtures" run barn inspect --flat
     printf '{"name": "app", "version": "0.1.0"}\n' > barn.json
     BARN_HOME="$fixtures" run barn inspect --flat
@@ -602,8 +609,20 @@ scenario() {
     run ls "$HOME/.barn"
 }
 
+escape_sed_pattern() {
+    printf '%s' "$1" | sed \
+        -e 's/\\/\\\\/g' -e 's/\./\\\./g' -e 's/\[/\\\[/g' -e 's/\]/\\\]/g' \
+        -e 's/\*/\\\*/g' -e 's/\^/\\\^/g' -e 's/\$/\\\$/g' -e 's/|/\\|/g'
+}
+
 normalize() {
-    sed -e "s|$work_native|<work>|g" -e "s|$root_native|<root>|g" -e "s|$root|<root>|g" -e "s|$work|<work>|g" -e 's/[0-9]\{8\}T[0-9]\{6\}Z/<stamp>/g' \
+    sed -e "s|$(escape_sed_pattern "$work_native")|<work>|g" \
+        -e "s|$(escape_sed_pattern "$root_native")|<root>|g" \
+        -e "s|$(escape_sed_pattern "$root")|<root>|g" \
+        -e "s|$(escape_sed_pattern "$work")|<work>|g" \
+        -e "s|$(escape_sed_pattern "$work_windows")|<work>|g" \
+        -e "s|$(escape_sed_pattern "$root_windows")|<root>|g" \
+        -e 's/[0-9]\{8\}T[0-9]\{6\}Z/<stamp>/g' \
         -e "s/^barn $version\$/barn <version>/" -e 's/(git: [^)]*)/(git: <reason>)/g'
 }
 

@@ -24,8 +24,8 @@ barn lay --release
 Barn refuses to install an egg that breaks these rules, and checks them before it lays one:
 
 - `name` in `barn.json` is the import name: a lowercase letter, then lowercase letters,
-  digits and `_`. `goose-geometry` is not a name, and Goose could not import it either;
-  `geometry` is.
+  digits and `_`, and not a Goose keyword. `goose-geometry` is not a name, and Goose could
+  not import it either; `geometry` is.
 - `<source>/<name>.goose` exists, `source` being `.` unless `barn.json` says otherwise.
 - That file declares `namespace <name>;`.
 - `version` in `barn.json` is `x.y.z`, and the tag is `v` followed by it: `v1.2.0` for

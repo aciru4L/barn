@@ -6,6 +6,11 @@ All notable changes to Barn are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `barn hatch` and `barn.json` reject Goose keywords as egg names, such as `defer`,
+  which Goose could not compile as a namespace or import.
+
 ## [0.1.1] - 2026-12-28
 
 ### Changed

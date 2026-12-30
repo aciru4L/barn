@@ -7,6 +7,16 @@ let NAME_RULE = "a lowercase letter, then lowercase letters, digits and _";
 let REPO_RULE = "lowercase letters, digits, -, _ and .";
 let GITHUB = "github.com/";
 
+let KEYWORDS: const u8[:][46] = [
+    "import", "namespace", "struct", "enum", "type", "fn", "thread_fn", "export", "simd",
+    "recursive", "let", "var", "extern", "const", "pad", "reusable", "if", "else", "while",
+    "for", "in", "loop", "block", "guard", "defer", "match", "return", "break", "continue",
+    "as", "true", "false", "null", "self", "bool", "varint",
+    "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64",
+];
+
+fn is_keyword(s: const u8[:]) -> bool { contains(KEYWORDS[..], s) }
+
 fn valid_owner(s: const u8[:]) -> bool {
     guard s.len > 0 && s.len <= 64 && s[0] != '-' && s[0] != '_' else { return false; }
     for c in s {
@@ -20,7 +30,12 @@ fn valid_name(s: const u8[:]) -> bool {
     for c in s {
         guard (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' else { return false; }
     }
-    return true;
+    return !is_keyword(s);
+}
+
+fn name_problem(name: const u8[:]) -> u8[>..] {
+    guard !is_keyword(name) else { return str("'", name, "' is a keyword in Goose"); }
+    return str("use ", NAME_RULE, name_hint(name));
 }
 
 fn valid_repo_part(s: const u8[:]) -> bool {
@@ -298,7 +313,7 @@ fn parse_manifest(src: const u8[:], dependencies: Dependency[>..]&, overrides: O
             guard valid_owner(owner) else { fail(str("bad owner: use ", OWNER_RULE)); }
         } else if k == "name" {
             given_name = read_text(k);
-            guard valid_name(given_name) else { fail(str("bad name: use ", NAME_RULE)); }
+            guard valid_name(given_name) else { fail(str("bad name: ", name_problem(given_name))); }
         } else if k == "repo" {
             m.repo = repo_key(read_text(k));
         } else if k == "version" {
